@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>QuailOS Phone</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#000;color:white;font-family:-apple-system,BlinkMacSystemFont,Arial;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+#phone{height:100dvh;width:100%;position:relative;overflow:hidden;background:#07182e}
+#wallpaper{position:absolute;inset:0;background:radial-gradient(ellipse at 15% 15%,#42b7ed,transparent 45%),radial-gradient(ellipse at 85% 80%,#713ee7,transparent 50%),linear-gradient(145deg,#071a36,#153c69,#091326)}
+#boot{position:absolute;inset:0;z-index:100;background:white;color:#222;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.bootlogo{width:85%;max-width:420px;height:auto;object-fit:contain}
+#bootStatus{font-size:13px;color:#777;margin-top:25px}
+.bootbar{width:150px;height:4px;background:#ddd;border-radius:10px;margin-top:15px;overflow:hidden}
+.bootbar div{height:100%;background:#2688e9;width:0;animation:load 4.5s linear forwards}
+@keyframes load{to{width:100%}}
+#status{position:absolute;z-index:6;top:0;left:0;width:100%;height:38px;padding:10px 24px;display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+#lock{position:absolute;inset:0;z-index:5;display:none;text-align:center;padding-top:100px}
+#lock h1{font-size:80px;font-weight:200;margin:20px 0 0}
+#lock p{font-size:17px}
+.locklogo{font-size:17px;letter-spacing:5px;margin-top:65px}
+.unlock{position:absolute;bottom:65px;left:10%;width:80%;padding:17px;color:white;background:#ffffff25;border:1px solid #ffffff65;border-radius:25px;backdrop-filter:blur(25px);font-size:16px}
+#home{position:absolute;inset:0;display:none;padding:55px 20px 100px}
+.greeting{text-align:center;font-size:22px;margin-bottom:20px}
+.search{padding:13px;background:#ffffff27;border:1px solid #ffffff35;border-radius:18px;color:#ddd;margin-bottom:27px;backdrop-filter:blur(20px)}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:27px 12px}
+.app{text-align:center;font-size:12px;cursor:pointer}
+.icon{width:58px;height:58px;margin:0 auto 7px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#ffffff55,#ffffff17);border:1px solid #ffffff50;backdrop-filter:blur(20px);font-size:27px;box-shadow:0 5px 15px #0003}
+.dock{position:absolute;bottom:25px;left:5%;width:90%;height:80px;display:flex;align-items:center;justify-content:space-around;background:#ffffff30;border:1px solid #ffffff50;border-radius:28px;backdrop-filter:blur(30px)}
+.dock .icon{width:53px;height:53px;margin:0}
+#appview{position:absolute;inset:0;z-index:10;display:none;background:#f3f4f8;color:#151515;overflow:auto;padding:45px 20px 55px;animation:openapp .2s ease}
+@keyframes openapp{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.back{padding:10px 17px;background:#e0e3ea;border:0;border-radius:15px;color:#2878da;font-size:15px}
+#appcontent h1{font-size:34px;margin:25px 0}
+.item{padding:17px;background:white;border-radius:16px;margin:10px 0}
+#appcontent input{width:100%;padding:15px;border:1px solid #ddd;border-radius:13px;font-size:16px}
+.action{width:100%;padding:15px;border:0;border-radius:15px;background:#2878e8;color:white;font-size:16px;margin-top:12px}
+.calcdisplay{text-align:right;font-size:48px;padding:30px 5px;overflow:hidden;min-height:100px}
+.calcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.calcgrid button{height:65px;border:0;border-radius:20px;background:#ddd;font-size:23px}
+.calcgrid .operator{background:#3185e8;color:white}
+#shade{display:none;position:absolute;inset:0;z-index:20;background:#102039ed;backdrop-filter:blur(30px);padding:45px 22px}
+#shade h1{font-size:30px}
+.control{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.control button{height:85px;border:1px solid #ffffff25;border-radius:20px;background:#ffffff25;color:white;font-size:16px}
+#shade input{width:100%;margin-top:15px}
+#power{display:none;position:absolute;inset:0;z-index:30;background:#000e;align-items:center;justify-content:center;flex-direction:column;gap:15px}
+#power button{width:75%;padding:17px;border:1px solid #ffffff55;background:#ffffff20;color:white;border-radius:20px;font-size:17px}
+#switcher{display:none;position:absolute;inset:0;z-index:18;background:#07182eee;padding:60px 20px}
+#switcher button{padding:16px;border:0;border-radius:15px;margin:8px}
+#homebar{position:absolute;bottom:8px;left:35%;width:30%;height:5px;border-radius:5px;background:white;z-index:40}
+textarea{width:100%;height:300px;border:0;border-radius:15px;padding:15px;font-size:16px}
+</style>
+</head>
+<body>
+<div id="phone">
+<div id="wallpaper"></div>
+
+<div id="boot">
+<img class="bootlogo" src="2964.jpg" alt="QuailOS Logo">
+<div id="bootStatus">Starting QuailOS...</div>
+<div class="bootbar"><div></div></div>
+</div>
+
+<div id="status">
+<span id="statusTime">9:41</span>
+<span>● ● ▰</span>
+</div>
+
+<div id="lock">
+<div>QuailOS Phone</div>
+<h1 id="clock">9:41</h1>
+<p id="date"></p>
+<div class="locklogo">QUAILOS</div>
+<button class="unlock" onclick="unlock()">Swipe up to unlock</button>
+</div>
+
+<div id="home">
+<div class="greeting">QuailOS Phone</div>
+<div class="search" onclick="openApp('Search')">Search QuailOS</div>
+<div class="apps">
+<div class="app" onclick="openApp('Phone')"><div class="icon">☎</div>Phone</div>
+<div class="app" onclick="openApp('Messages')"><div class="icon">▰</div>Messages</div>
+<div class="app" onclick="openApp('Camera')"><div class="icon">◉</div>Camera</div>
+<div class="app" onclick="openApp('Photos')"><div class="icon">▧</div>Photos</div>
+<div class="app" onclick="openApp('Settings')"><div class="icon">⚙</div>Settings</div>
+<div class="app" onclick="openApp('Calculator')"><div class="icon">＋</div>Calculator</div>
+<div class="app" onclick="openApp('Weather')"><div class="icon">☀</div>Weather</div>
+<div class="app" onclick="openApp('Clock')"><div class="icon">◷</div>Clock</div>
+<div class="app" onclick="openApp('Notes')"><div class="icon">▤</div>Notes</div>
+<div class="app" onclick="openApp('Browser')"><div class="icon">◎</div>Browser</div>
+<div class="app" onclick="openApp('App Store')"><div class="icon">A</div>App Store</div>
+<div class="app" onclick="openApp('Files')"><div class="icon">▱</div>Files</div>
+</div>
+<div class="dock">
+<div class="app" onclick="openApp('Phone')"><div class="icon">☎</div></div>
+<div class="app" onclick="openApp('Messages')"><div class="icon">▰</div></div>
+<div class="app" onclick="openApp('Browser')"><div class="icon">◎</div></div>
+<div class="app" onclick="openApp('Camera')"><div class="icon">◉</div></div>
+</div>
+</div>
+
+<div id="appview">
+<button class="back" onclick="closeApp()">‹ Home</button>
+<div id="appcontent"></div>
+</div>
+
+<div id="shade">
+<h1>Control Center</h1>
+<div class="control">
+<button onclick="toggle(this)">Wi-Fi</button>
+<button onclick="toggle(this)">Bluetooth</button>
+<button onclick="toggle(this)">Airplane Mode</button>
+<button onclick="toggle(this)">Dark Mode</button>
+</div>
+<div class="item" style="margin-top:25px;background:#ffffff22;color:white">
+Brightness
+<input type="range" min="20" max="100" value="100" oninput="brightness(this.value)">
+</div>
+<button class="action" onclick="hideShade()">Close</button>
+<button class="action" onclick="showPower()">Power menu</button>
+</div>
+
+<div id="switcher">
+<h1>App Switcher</h1>
+<div id="switchList"></div>
+<button onclick="hideSwitcher()">Close</button>
+<button onclick="closeAll()">Close all apps</button>
+</div>
+
+<div id="power">
+<h1>QuailOS Phone</h1>
+<button onclick="restart()">Restart</button>
+<button onclick="shutdown()">Power off</button>
+<button onclick="hidePower()">Cancel</button>
+</div>
+
+<div id="homebar" onclick="homeButton()"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let opened=[];
+let currentApp='';
+let calcValue='0';
+
+function updateTime(){
+let d=new Date();
+let t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+$('clock').textContent=t;
+$('statusTime').textContent=t;
+$('date').textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+}
+updateTime();
+setInterval(updateTime,1000);
+
+window.addEventListener('load',()=>{
+$('lock').style.display='none';
+$('home').style.display='none';
+setTimeout(()=>$('bootStatus').textContent='Loading system services...',1500);
+setTimeout(()=>$('bootStatus').textContent='Starting QuailOS Phone...',3000);
+setTimeout(()=>{
+$('boot').style.display='none';
+$('lock').style.display='block';
+},5000);
+});
+
+function unlock(){
+$('lock').style.display='none';
+$('home').style.display='block';
+}
+
+function openApp(name){
+currentApp=name;
+$('appview').style.display='block';
+$('home').style.display='none';
+$('shade').style.display='none';
+$('switcher').style.display='none';
+if(!opened.includes(name))opened.push(name);
+renderApp(name);
+}
+
+function closeApp(){
+$('appview').style.display='none';
+$('home').style.display='block';
+}
+
+function renderApp(name){
+let h='';
+if(name==='Calculator'){
+h=`<h1>Calculator</h1>
+<div class="calcdisplay" id="calcDisplay">0</div>
+<div class="calcgrid">
+${['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(x=>`<button class="${['÷','×','−','+','='].includes(x)?'operator':''}" onclick="calc('${x}')">${x}</button>`).join('')}
+</div>`;
+}
+else if(name==='Settings'){
+h=`<h1>Settings</h1>
+${['Wi-Fi','Bluetooth','Display','Wallpaper','Sounds','Notifications','Privacy','About QuailOS','Restart','Power off'].map(x=>`<div class="item" onclick="setting('${x}')">${x}　›</div>`).join('')}`;
+}
+else if(name==='Phone'){
+h=`<h1>Phone</h1><div class="item">Keypad</div>
+<input id="number" placeholder="Enter number" type="tel">
+<button class="action" onclick="alert('Calling requires a connected phone service')">Call</button>
+<div class="item">Recent calls</div>`;
+}
+else if(name==='Messages'){
+h=`<h1>Messages</h1><div class="item">No conversations yet</div>
+<input id="message" placeholder="Write a message">
+<button class="action" onclick="sendMessage()">Send</button>
+<div id="messageResult"></div>`;
+}
+else if(name==='Camera'){
+h=`<h1>Camera</h1>
+<video id="cameraVideo" autoplay playsinline style="width:100%;height:330px;background:#111;border-radius:20px;object-fit:cover"></video>
+<button class="action" onclick="startCamera()">Open camera</button>
+<button class="action" onclick="stopCamera()">Stop camera</button>
+<p>Camera access requires permission and a supported browser.</p>`;
+}
+else if(name==='Photos'){
+h=`<h1>Photos</h1><div class="item">Photo library</div><input type="file" accept="image/*" multiple onchange="showPhotos(this)">`;
+}
+else if(name==='Clock'){
+h=`<h1>Clock</h1><div class="item" style="font-size:45px" id="clockApp">${new Date().toLocaleTimeString()}</div>`;
+}
+else if(name==='Notes'){
+h=`<h1>Notes</h1><textarea id="notes" placeholder="Write your notes here..."></textarea><button class="action" onclick="saveNotes()">Save note</button><p id="savedNote"></p>`;
+}
+else if(name==='Weather'){
+h=`<h1>Weather</h1><div class="item">Weather service is not connected yet.</div>`;
+}
+else if(name==='Browser'){
+h=`<h1>Browser</h1><input id="url" placeholder="Enter website address"><button class="action" onclick="browse()">Open website</button><div class="item">QuailOS Browser</div>`;
+}
+else if(name==='App Store'){
+h=`<h1>App Store</h1><div class="item">Welcome to QuailOS Store</div><div class="item">More applications coming soon</div>`;
+}
+else if(name==='Files'){
+h=`<h1>Files</h1><div class="item">On My Phone</div><input type="file" onchange="alert('File selected')">`;
+}
+else{
+h=`<h1>Search</h1><input id="searchInput" placeholder="Search QuailOS"><button class="action" onclick="searchWeb()">Search web</button>`;
+}
+$('appcontent').innerHTML=h;
+if(name==='Clock')setInterval(()=>{
+let el=$('clockApp');
+if(el)el.textContent=new Date().toLocaleTimeString();
+},1000);
+}
+
+function calc(x){
+let d=$('calcDisplay');
+if(!d)return;
+if(x==='AC'){calcValue='0'}
+else if(x==='±'){calcValue=String(-Number(calcValue))}
+else if(x==='%'){calcValue=String(Number(calcValue)/100)}
+else if(x==='='){
+try{
+let expression=calcValue.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-');
+if(!/^[0-9+\-*/.() ]+$/.test(expression))throw Error();
+let result=Function('"use strict";return ('+expression+')')();
+if(!Number.isFinite(result))throw Error();
+calcValue=String(result);
+}catch(e){calcValue='Error'}
+}else{
+if(calcValue==='0'||calcValue==='Error')calcValue=x;
+else calcValue+=x;
+}
+d.textContent=calcValue;
+}
+
+function setting(s){
+if(s==='Restart'){restart();return}
+if(s==='Power off'){showPower();return}
+$('appcontent').innerHTML=`<button class="back" onclick="openApp('Settings')">‹ Settings</button><h1>${s}</h1><div class="item">QuailOS ${s} settings</div>`;
+}
+
+function sendMessage(){
+let m=$('message').value;
+if(!m.trim())return;
+$('messageResult').innerHTML+=`<div class="item">${escapeHTML(m)}</div>`;
+$('message').value='';
+}
+
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function saveNotes(){
+let value=$('notes').value;
+try{localStorage.setItem('quailNotes',value)}catch(e){}
+$('savedNote').textContent='Saved';
+}
+
+function browse(){
+let u=$('url').value.trim();
+if(!u)return;
+if(!/^https?:\/\//i.test(u))u='https://'+u;
+window.open(u,'_blank');
+}
+
+function searchWeb(){
+let q=$('searchInput').value.trim();
+if(q)window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank');
+}
+
+function showPhotos(input){
+let box=$('appcontent');
+[...input.files].forEach(f=>{
+let url=URL.createObjectURL(f);
+let img=document.createElement('img');
+img.src=url;
+img.style.width='100%';
+img.style.borderRadius='15px';
+img.style.marginTop='10px';
+box.appendChild(img);
+});
+}
+
+let cameraStream=null;
+async function startCamera(){
+try{
+cameraStream=await navigator.mediaDevices.getUserMedia({video:true});
+$('cameraVideo').srcObject=cameraStream;
+}catch(e){alert('Camera permission was not granted or camera is unavailable.')}
+}
+function stopCamera(){
+if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+cameraStream=null;
+if($('cameraVideo'))$('cameraVideo').srcObject=null;
+}
+
+function toggle(el){
+el.style.background=el.dataset.on==='yes'?'#ffffff25':'#267ce8';
+el.dataset.on=el.dataset.on==='yes'?'no':'yes';
+}
+
+function brightness(v){
+$('phone').style.filter=`brightness(${v/100})`;
+}
+
+function showShade(){$('shade').style.display='block'}
+function hideShade(){$('shade').style.display='none'}
+function showPower(){$('power').style.display='flex';hideShade()}
+function hidePower(){$('power').style.display='none'}
+
+function restart(){
+$('power').style.display='none';
+$('appview').style.display='none';
+$('home').style.display='none';
+$('lock').style.display='none';
+$('boot').style.display='flex';
+$('bootStatus').textContent='Restarting QuailOS...';
+setTimeout(()=>$('bootStatus').textContent='Loading system services...',1500);
+setTimeout(()=>{
+$('boot').style.display='none';
+$('lock').style.display='block';
+},5000);
+}
+
+function shutdown(){
+$('power').style.display='none';
+$('home').style.display='none';
+$('lock').style.display='none';
+$('appview').style.display='none';
+$('boot').style.display='flex';
+$('bootStatus').textContent='QuailOS is powered off';
+$('boot').querySelector('.bootbar').style.display='none';
+$('boot').onclick=()=>{
+$('boot').querySelector('.bootbar').style.display='block';
+$('boot').onclick=null;
+restart();
+};
+}
+
+function homeButton(){
+if($('power').style.display==='flex'){hidePower();return}
+if($('shade').style.display==='block'){hideShade();return}
+if($('switcher').style.display==='block'){hideSwitcher();return}
+if($('appview').style.display==='block'){closeApp();return}
+if($('lock').style.display!=='none'){unlock();return}
+showSwitcher();
+}
+
+function showSwitcher(){
+$('switchList').innerHTML=opened.length?opened.map(x=>`<button onclick="openApp('${x}')">${x}</button>`).join(''):'<p>No recent apps</p>';
+$('switcher').style.display='block';
+$('appview').style.display='none';
+$('home').style.display='none';
+}
+function hideSwitcher(){
+$('switcher').style.display='none';
+$('home').style.display='block';
+}
+function closeAll(){
+opened=[];
+hideSwitcher();
+}
+
+let touchStartY=0;
+document.addEventListener('touchstart',e=>{
+touchStartY=e.touches[0].clientY;
+},{passive:true});
+
+document.addEventListener('touchend',e=>{
+let end=e.changedTouches[0].clientY;
+if(touchStartY<45&&end>touchStartY+80&&$('lock').style.display==='none')showShade();
+if(touchStartY>window.innerHeight-50&&end<touchStartY-80){
+if($('lock').style.display!=='none')unlock();
+else homeButton();
+}
+},{passive:true});
+</script>
+</body>
+</html>
